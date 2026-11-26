@@ -7,7 +7,7 @@ What differs between databases, and what has been run. Load this as soon as the 
 | | SQL Server | Snowflake | PostgreSQL | Vertica | BigQuery | Oracle |
 |---|---|---|---|---|---|---|
 | Generator file in `generators/` | yes | yes | yes | yes | yes | yes |
-| Temporalizations | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, crt; bi unsupported |
+| Temporalizations | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, bi, crt | uni, bi, crt |
 | Perspectives | `l` `p` `n` `d` (and `t`, time traveling, in bi and crt) | the same | the same | `l` and `n` only; no function returns a table, so rewinders are views | the same as Snowflake, with table functions | the same as PostgreSQL; `p`, `d` and the keys are SQL table macros (19.7 or later), and the latest and now ones are views |
 | Triggers on the latest views (load with `INSERT`/`UPDATE`/`DELETE`) | yes, all three | none | yes, all three (row-level) | none | none | yes, all three (`INSTEAD OF`, per row); the rules of attributes and ties are in procedures `ip_<name>`, because a row trigger cannot read its own table in Oracle | 
 | Primary and foreign keys enforced | yes | **no**: declared `RELY`, metadata only | yes | not run | **no**: `NOT ENFORCED`; no unique constraints either | yes |
