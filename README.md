@@ -74,7 +74,7 @@ The files are generated, not written: `tools/build-portable-generator.ps1` in th
 | PostgreSQL | uni, bi, crt | yes (PostgreSQL 16) |
 | Vertica | uni, bi, crt | no |
 | BigQuery | uni, bi, crt | no |
-| Oracle | uni, crt (Oracle Database 19.7 or later) | no: parsed with a PL/SQL grammar and cross-checked, never run |
+| Oracle | uni, bi, crt (Oracle Database 19.7 or later) | no: parsed with a PL/SQL grammar and cross-checked, never run |
 | any other | none: by hand (uni), or adapt the closest generator | no |
 
 ## Requirements

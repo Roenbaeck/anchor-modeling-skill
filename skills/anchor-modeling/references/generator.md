@@ -13,7 +13,7 @@ In `generators/`, next to this skill's other files:
 | `anchor-generator-postgresql.js` | PostgreSQL | uni, bi, crt |
 | `anchor-generator-vertica.js` | Vertica | uni, bi, crt |
 | `anchor-generator-bigquery.js` | BigQuery | uni, bi, crt |
-| `anchor-generator-oracle.js` | Oracle | uni, crt |
+| `anchor-generator-oracle.js` | Oracle | uni, bi, crt |
 
 Other databases have no file: see `targets.md`. **Never read a generator file into the conversation**: each is 0.2 to 1.1 MB. Run it, and work with its output in files.
 
