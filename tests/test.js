@@ -23,7 +23,7 @@ function call(args, files) {
     return result;
 }
 
-['sqlserver', 'snowflake', 'postgresql', 'vertica', 'bigquery', 'oracle'].forEach(function (database) {
+['sqlserver', 'snowflake', 'postgresql', 'vertica', 'bigquery', 'oracle', 'starrocks'].forEach(function (database) {
     var generator = load(database);
     var starter = call([database, '--starter'], {});
     check(database + ': a starter model', starter.code === 0 && starter.out.indexOf('<schema ') === 0, starter.err);
@@ -33,6 +33,10 @@ function call(args, files) {
     generator.temporalizations.forEach(function (t) {
         var made = call([database, 'm.xml', t], files);
         check(database + ' ' + t + ': a script', made.code === 0 && /CREATE/.test(made.out) && made.out.indexOf('undefined') < 0, made.err);
+        // a column of a name and NOT NULL and nothing between them has no type: the starter gives its attributes no identity,
+        // which bi and crt need for the posits, and the generator has to give them the model's positIdentity
+        var untyped = made.out.split('\n').filter(function (line) { return /^\s+[`"\[]?\w+[`"\]]?\s+not null,?\s*$/i.test(line); });
+        check(database + ' ' + t + ': every column has a type', untyped.length === 0, untyped.slice(0, 2).join(' | '));
     });
     var broken = call([database, '--check', 'm.xml'], { 'm.xml': starter.out.replace(/ naturalKeyAttributes="[a-z]*"/, '') });
     check(database + ': a missing setting is listed', broken.code === 1 && /naturalKeyAttributes/.test(broken.out), broken.out);
@@ -40,7 +44,7 @@ function call(args, files) {
 });
 
 var unknown = call(['db2', 'm.xml'], {});
-check('an unknown database is exit 2', unknown.code === 2 && /sqlserver, snowflake, postgresql, vertica, bigquery, oracle/.test(unknown.err), unknown.err);
+check('an unknown database is exit 2', unknown.code === 2 && /sqlserver, snowflake, postgresql, vertica, bigquery, oracle, starrocks/.test(unknown.err), unknown.err);
 check('no arguments is exit 2 with usage', call([], {}).code === 2);
 
 console.log(passed + ' passed, ' + failed + ' failed.');

@@ -101,7 +101,7 @@ END;
   ```
 
 - **Oracle** (not run): a row-level trigger cannot read its own table (ORA-04091). Put the check in the `AFTER STATEMENT` section of a compound trigger, which collects the inserted keys in `AFTER EACH ROW`.
-- **Snowflake, BigQuery, Vertica and any database without triggers on tables:** nothing stops the insert, so the same rule becomes a **violation query** that the load runs after every batch (the way the generated integrity checks work) and treats as a failure. It needs no point-in-time function, which not every database can call with a column as its argument. For uniqueness of an attribute `A` of `owner`, with changing time `t` (checked on Snowflake on a small example, where it found exactly the conflicts that were there, including a value taken by two owners after one of them had changed it, and not a value reused after it had stopped being in effect):
+- **Snowflake, BigQuery, Vertica, StarRocks and any database without triggers on tables:** nothing stops the insert, so the same rule becomes a **violation query** that the load runs after every batch (the way the generated integrity checks work) and treats as a failure. It needs no point-in-time function, which not every database can call with a column as its argument. For uniqueness of an attribute `A` of `owner`, with changing time `t` (checked on Snowflake on a small example, where it found exactly the conflicts that were there, including a value taken by two owners after one of them had changed it, and not a value reused after it had stopped being in effect):
 
   ```sql
   SELECT i.owner, o.owner AS other_owner, i.value, i.t

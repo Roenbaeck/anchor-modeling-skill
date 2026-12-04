@@ -14,6 +14,7 @@ In `generators/`, next to this skill's other files:
 | `anchor-generator-vertica.js` | Vertica | uni, bi, crt |
 | `anchor-generator-bigquery.js` | BigQuery | uni, bi, crt |
 | `anchor-generator-oracle.js` | Oracle | uni, bi, crt |
+| `anchor-generator-starrocks.js` | StarRocks | uni, bi, crt |
 
 Other databases have no file: see `targets.md`. **Never read a generator file into the conversation**: each is 0.2 to 1.1 MB. Run it, and work with its output in files.
 
@@ -88,6 +89,7 @@ A script has several statements and, for most databases, bodies of functions and
 | Vertica | `vsql -f script.sql` | not run on a server by the generator's authors: `targets.md` |
 | BigQuery | `bq query --use_legacy_sql=false < script.sql`, or the console | one statement at a time in the console; not run on BigQuery by the generator's authors: `targets.md` |
 | Oracle | `sqlplus user/password@service @script.sql` (or SQLcl `sql user/password@service @script.sql`) | the script has PL/SQL blocks that end with a `/` line, which these clients understand; a client that splits on `;` fails. Not run on a server by the generator's authors: `targets.md`. Run `tools/oracle-tests/deploy.sql` of the sisula repository afterwards to list what is invalid |
+| StarRocks | `mysql -h host -P 9030 -u user < script.sql` | the MySQL client, since StarRocks's HTTP SQL API runs only queries; the script makes the databases (capsules) it uses. Turn on table pruning first (`targets.md`, *StarRocks*) |
 
 If the host runs SQL through a tool that takes one statement, split the script on `;` that is **outside** `$$ ... $$` and outside `BEGIN ... END`, and on `GO` lines for SQL Server, and run the statements in order. Run it in an empty schema or a scratch database first. **If a statement fails, stop and show the user the statement and the message; do not edit generated SQL to get past it.**
 
