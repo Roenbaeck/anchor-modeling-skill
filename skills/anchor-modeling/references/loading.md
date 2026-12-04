@@ -18,7 +18,7 @@ In **Oracle** the latest views have `INSTEAD OF` triggers that run a row at a ti
 
 Resolve source rows to identities using the agreed match (`identity-and-keys.md`). A static identifier attribute is the simplest case: insert missing anchors with their identifiers, then join the other source facts to that mapping. The triggers' rules are in the Anchor repository, `docs/ANCHOR.md`, *Loading through the latest views*. In PostgreSQL, a statement that sets a changing time to what it already is must be an insert into the assembled view of the attribute or tie instead of an update. Do not assume the trigger is a backfill plan: verify how it handles late versions and restatements before using it for timestamped history.
 
-## Route B: into the tables (Snowflake, Vertica, and any database without triggers)
+## Route B: into the tables (Snowflake, Vertica, BigQuery, StarRocks, and any database without triggers)
 
 Serialize competing writes where the database does not enforce keys. An anti-join to the target does not deduplicate the source or prevent two writers from inserting the same row. Validate that the source maps each value to at most one identity, collapse exact duplicates, and report conflicting candidates before inserting. The examples below use a single stable source key and a batch Metadata value (`metadata.md`).
 
@@ -44,7 +44,9 @@ INSERT INTO "{AN}_KOD_{AnchorDesc}_Code" ("{AN}_KOD_{AN}_ID", "{AN}_KOD_{AnchorD
 SELECT "{AN}_ID", natural_key, {md} FROM {an}_new;
 ```
 
-**A database without sequences (BigQuery)** draws the ids itself: `COALESCE((SELECT max("{AN}_ID") FROM "{AN}_{AnchorDesc}"), 0) + ROW_NUMBER() OVER (ORDER BY k.natural_key)` in place of the sequence call. That is safe only while one load at a time writes the anchor (the same holds for knots, nexuses and, in bi and crt, the identity of every posit and tie): say so, and serialize the loads. Where the platform has identity columns (BigQuery has them in Preview), they replace this.
+**StarRocks** keeps every table on its primary key and **replaces** a row whose key is there already, without an error: the `NOT EXISTS` filters below still decide what is new, but a batch loaded twice does no harm, while two rows of one batch with the same key leave only one of them. Its unique and foreign keys are not enforced and the optimizer trusts them, so run `IntegrityViolations` after every load (`targets.md`).
+
+**A database without sequences (BigQuery, StarRocks)** draws the ids itself: `COALESCE((SELECT max("{AN}_ID") FROM "{AN}_{AnchorDesc}"), 0) + ROW_NUMBER() OVER (ORDER BY k.natural_key)` in place of the sequence call. That is safe only while one load at a time writes the anchor (the same holds for knots, nexuses and, in bi and crt, the identity of every posit and tie): say so, and serialize the loads. Where the platform has identity columns (BigQuery has them in Preview), they replace this.
 
 For a **key route**, resolve every branch before testing for a new identity. A latest `key_…` view suffices only when its time semantics fit the input. For reused or historized keys, match at the relevant changing time in the correct source scope (`identity-and-keys.md`); treat ambiguous or incomplete routes as errors, not new identities. Load the constructs that complete the route before relying on it.
 
