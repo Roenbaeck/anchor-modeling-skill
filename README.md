@@ -29,7 +29,7 @@ skills/anchor-modeling/
     metadata.md             the Metadata column, batch tracking and rollback
     time.md                 changing, happening and recording time; UTC and precision; where the times of a load come from; corrections, retractions and reliability
     identity-and-keys.md    surrogate identities, why not to hash keys, changing keys, early and late identity management
-    constraints.md          rules beyond the keys, which must hold in every time slice (triggers, or violation queries)
+    constraints.md          rules beyond the keys, which must hold in every time slice (triggers, or violation queries), and a tie's <constraint> elements
     performance.md          when narrow tables win, table elimination, views over history, as-of joins (the twine), temporal dimensions, massively parallel databases
     warehouse-practice.md   where the model fits (no layers between landing zone and model), coming from Data Vault, loading discipline, agents querying it
   generators/

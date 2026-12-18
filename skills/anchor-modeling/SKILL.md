@@ -24,7 +24,7 @@ Reference files. Load each one when a step says so, not all up front:
 - `references/metadata.md`: what the Metadata column is for, and batch tracking.
 - `references/time.md`: changing, assertion, recording, happening and structuring time; timestamp sources and proxies; corrections, retractions and reliability. Load it at R1, G1, G2, L1 and when a question is about *when* or *as of*.
 - `references/identity-and-keys.md`: surrogate identities, why not to hash natural keys, changing keys, early and late identity management. Load it at R2, G2 and L1.
-- `references/constraints.md`: rules beyond the keys (a value that must be unique, a combination that must not repeat), which have to hold in every time slice. Load it when the user states such a rule.
+- `references/constraints.md`: rules beyond the keys (a value that must be unique, a combination that must not repeat), which have to hold in every time slice, and how a rule about a tie is written into the model (`<constraint>`). Load it when the user states such a rule, or when a model has `<constraint>` elements.
 - `references/performance.md`: when narrow tables win and when not, why they are fast and what it depends on, views over history, as-of joins over many dates, temporal dimensions. Load it when a query is slow or a load is large.
 - `references/warehouse-practice.md`: where the model fits (landing zone, model, semantic layer; no persisted layers between), a mapping from Data Vault, loading discipline, and how an agent should answer questions over the model. Load it when asked about layers, marts, or how to query the model with an agent.
 
@@ -174,7 +174,7 @@ Run the DDL, recreate the perspectives that changed, and extend the load (L1) wi
 
 ### C1: State the rule
 
-Load `references/constraints.md` and `references/modeling-practice.md`. Ask what the rule means **in time**, in the user's words, with the case that must fail ("Can two stages have the same name at the same time? Can a closed stage give its name to a new one?"), and what should happen to a row that breaks it (refuse it, or report it after the load). Check first that the model does not already enforce it (keys, a tie's identifiers, the version rules).
+Load `references/constraints.md` and `references/modeling-practice.md`. Ask what the rule means **in time**, in the user's words, with the case that must fail ("Can two stages have the same name at the same time? Can a closed stage give its name to a new one?"), and what should happen to a row that breaks it (refuse it, or report it after the load). Check first that the model does not already enforce it (keys, a tie's identifiers, the version rules). A rule about how many of a tie's roles go with the others (a second key of the tie, for example) is also written into the model, as a `<constraint>` of the tie; that records the rule, and the check below is still needed.
 
 **⚠️ STOP**: Confirm the rule as sentences and the case that must fail.
 
