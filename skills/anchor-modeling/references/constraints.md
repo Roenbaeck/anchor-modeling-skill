@@ -8,7 +8,7 @@ Do not rebuild these:
 
 - **Identity and shape:** primary keys (an anchor's identity; an attribute's owner, plus the changing time if historized; a tie's identifiers, plus the changing time), foreign keys to anchors, knots and nexuses, no NULLs, a knot's values unique. Where a database keeps keys as metadata only (`targets.md`), the integrity checks and the loads' own filters stand in for them.
 - **Versions, with triggers where the database has them:** a row that is already there is not stored again, another value at a time that already has one is a contradiction, and a value that repeats the one before it is skipped (idempotent) or refused (restatement), as the model says.
-- **How many:** a tie's identifiers say how many of each can relate at the same time.
+- **How many:** a tie's identifiers say how many of each can relate at the same time. A tie's `<constraint>` elements say more, but nothing enforces them yet (*A rule about a tie, in the model*).
 
 What is left is the user's own rules: a value that must be unique across things, a combination that must not repeat, a range, a rule that spans several tables.
 
@@ -112,13 +112,37 @@ END;
 
   This scans the starts of **all** versions, not just inserted rows: an overlap starts at one version's boundary. A row is a violation: two different owners have the value at the same time. A rule over a non-historized attribute needs only the stored values: `GROUP BY value HAVING COUNT(DISTINCT owner) > 1`.
 
+## A rule about a tie, in the model
+
+A rule about how many of some roles of one tie go with its other roles can also be written into the model, as a `<constraint>` of the tie, after its roles (Anchor Modeler 1.0.13 and later). Such a rule may be a key besides the identifiers, a role that the others decide, or at most n of something. In a timetable, the identifiers say that a room in a time slot has one lecturer. The constraint says that a lecturer is in one room in a time slot:
+
+```xml
+<tie timeRange="datetime">
+  <role role="teaches" type="LE" identifier="false"/>
+  <role role="in" type="RO" identifier="true"/>
+  <role role="at" type="TS" identifier="true"/>
+  <constraint rule="{({teaches, at}, 1, *), (in, 1, 1)}">
+    <description>A lecturer is in one room in a time slot.</description>
+  </constraint>
+  <metadata capsule="public"/>
+</tie>
+```
+
+- **The notation** (the Anchor repository, `docs/CONSTRAINTS.md`) is a set of two or more terms, `(roles, least, most)`. The roles of a term are one role, or several in braces: `{teaches, at}`. `*` is any number. For each term, each combination of the constraint's other roles occurs with between *least* and *most* combinations of the term's roles, among the rows of the tie. In a historized tie, this holds at every time. A least of 0 says the same as 1. The terms have no role in common. A role is named as the drawing names it (`in`), or by its type and name (`LE teaches`) when two roles of the tie have the same name.
+- **A key:** the roles K of a tie with the roles T are a key when `{(K, 1, *), (T - K, 1, 1)}`. A term with most 1 in a constraint that leaves out some roles of the tie is a dependency within the tie: the tie then holds two facts and could be split. Raise that with the user as a question about the model (`modeling-practice.md`).
+- **What reads it.** The generator checks how the rule is written (`model-xml.md`) and generates nothing while it is wrong. The generated script ends with a comment, `CONSTRAINTS THAT ARE NOT CHECKED`, that lists every constraint of the model. The modeler shows the number of a tie's constraints on the tie, and says each in words.
+- **Nothing checks the data yet.** The `<constraint>` keeps the rule with the model; the check is still a script of its own, as above. For a key of a historized tie on SQL Server, `docs/TIE-KEYS.md` in the Anchor repository has a trigger (`kt_<tie>`) that was tested on SQL Server 2014. The document lists the cases the trigger must refuse and let in. The trigger takes a lock, so that two loads cannot pass separately and conflict together.
+- **Keep it in the model.** An Anchor Modeler before 1.0.13 drops `<constraint>` when it saves the model, and a generator built before it neither checks the rule nor lists it. After the model has been through another tool, check that the elements are still there.
+- **Only this form is understood.** Other forms, each beginning with a word (`irreflexive (mentors, mentoredBy)`), are sketched in `docs/CONSTRAINTS.md` but not designed. Such a rule is kept as written, passes the check, and is listed as not checked, but no tool knows what it means. Write a rule of another shape in the tie's description and as a check script instead.
+
 ## How to add a rule
 
 1. **Ask what the rule means in time**, in the user's words, with the case that must fail: "Can two stages have the same name at the same time? Can a stage that was closed give its name to a new one?" A rule that holds only *now* and a rule that holds *in every slice* are different, and the second is stricter.
 2. **Choose the mechanism** from the database: trigger, compound trigger or violation query, as above. Say which one and why.
-3. **Keep the rule's SQL in its own file next to the model XML, not in the generated script**, named for what it enforces (`uq_...`). Generated SQL is never edited (`SKILL.md`), and the generator does not know the rule, so it survives regeneration only if it is a separate script. Run it after the model's script, and again after a change that recreates the tables it sits on.
-4. **Test normal use, an equal-start conflict, a backfill whose conflict starts later, and reuse at the preceding interval's exclusive end.** For the backfill, first store `Orion` for stage B at time 20; then insert `Orion` for stage A at time 10. The rule must flag the overlap beginning at 20.
-5. **Rules of other shapes** (a value range, a value that must exist, a rule over several tables) may need different checks: a row-local `CHECK` can enforce a value range; a temporal rule spanning rows needs interval or boundary logic. Test the actual rule before deploying.
+3. **When the rule is about the roles of one tie, also write it into the model** as a `<constraint>` (above), and generate again to see that the model still passes. The constraint records the rule; it does not replace the check.
+4. **Keep the rule's SQL in its own file next to the model XML, not in the generated script**, named for what it enforces (`uq_...`). Generated SQL is never edited (`SKILL.md`), and the generator does not check the rule, so the check survives regeneration only if it is a separate script. Run it after the model's script, and again after a change that recreates the tables it sits on.
+5. **Test normal use, an equal-start conflict, a backfill whose conflict starts later, and reuse at the preceding interval's exclusive end.** For the backfill, first store `Orion` for stage B at time 20; then insert `Orion` for stage A at time 10. The rule must flag the overlap beginning at 20.
+6. **Rules of other shapes** (a value range, a value that must exist, a rule over several tables) may need different checks: a row-local `CHECK` can enforce a value range; a temporal rule spanning rows needs interval or boundary logic. Test the actual rule before deploying.
 
 ## Sources
 
